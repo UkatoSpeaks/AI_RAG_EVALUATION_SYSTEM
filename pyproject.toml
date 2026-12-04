@@ -7,7 +7,10 @@ authors = [
     { name = "Anurag Chaudhary", email = "chaudharyanurag801@gmail.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "dotenv>=0.9.9",
+    "pymupdf>=2.2",
+]
 
 [project.scripts]
 rag-evaluation-system = "rag_evaluation_system:main"
