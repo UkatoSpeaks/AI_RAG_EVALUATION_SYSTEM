@@ -15,6 +15,6 @@ def collecting_info(query:str)->str:
 
     docs=vector_store.similarity_search(query,k=3)   
 
-    last_retrieved_context=[docs.page_content for doc in docs]
+    last_retrieved_context=[doc.page_content for doc in docs]
 
     return "\n\n".join(last_retrieved_context)
