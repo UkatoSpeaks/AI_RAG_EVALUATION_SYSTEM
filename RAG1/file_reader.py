@@ -32,4 +32,5 @@ def extract_paragraphs(pdf_path:str|Path)->List[str]:
 
 
 
-print(extract_paragraphs("../pdfs/Penguins_ACL.pdf"))
+if __name__ == "__main__":
+    print(extract_paragraphs("../pdfs/Penguins_ACL.pdf"))

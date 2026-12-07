@@ -1,10 +1,10 @@
-import tools as tl
-from prompt import system_agent_prompt
+from RAG1 import tools as tl
+from RAG1.prompt import system_agent_prompt
 from langchain_groq import ChatGroq
-from tools import collecting_info
+from RAG1.tools import collecting_info
 from langchain.agents import create_agent
 from langchain.messages import HumanMessage
-from objects import Answer
+from RAG1.objects import Answer
 from langchain.agents.structured_output import ToolStrategy
 from langchain.agents.middleware import ModelRetryMiddleware
 from groq import BadRequestError
@@ -43,4 +43,5 @@ def ask(question)->dict:
 
 
 
-print(ask("what is the diet of penguins"))
+if __name__ == "__main__":
+    print(ask("what is the diet of penguins"))
