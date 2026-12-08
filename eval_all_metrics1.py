@@ -1,6 +1,28 @@
 import json
+import os
+from dotenv import load_dotenv
+
+# Groq free tier allows ~1000 output tokens/min; retry 429s with waits long enough for the window to reset
+os.environ.setdefault("DEEPEVAL_RETRY_MAX_ATTEMPTS", "10")
+os.environ.setdefault("DEEPEVAL_RETRY_CAP_SECONDS", "60")
+from deepeval.models import LocalModel
 from deepeval.metrics import AnswerRelevancyMetric, FaithfulnessMetric, ContextualRelevancyMetric, GEval
 from deepeval.test_case import LLMTestCase, SingleTurnParams
+
+load_dotenv()
+
+# Judge model: Groq via its OpenAI-compatible API (deepeval defaults to OpenAI otherwise)
+judge = LocalModel(
+    model="qwen/qwen3.8-27b",
+    base_url="https://api.groq.com/openai/v1",
+    api_key=os.environ["GROQ_API_KEY"],
+    # qwen's thinking tokens blow the 1000 output-tokens/min limit and truncate the JSON
+    generation_kwargs={
+        "reasoning_effort": "none",
+        "max_tokens": 800,
+        "response_format": {"type": "json_object"},
+    },
+)
 
 
 with open("results1.jsonl", "r", encoding="utf-8") as file:
@@ -20,11 +42,12 @@ for i, result in enumerate(results, start=1):
         retrieval_context=result["context"]
     )
 
-    answer_relevancy = AnswerRelevancyMetric(threshold=0.7)
-    faithfulness = FaithfulnessMetric(threshold=0.7)
-    context_relevancy = ContextualRelevancyMetric(threshold=0.7)
+    answer_relevancy = AnswerRelevancyMetric(threshold=0.7, model=judge)
+    faithfulness = FaithfulnessMetric(threshold=0.7, model=judge)
+    context_relevancy = ContextualRelevancyMetric(threshold=0.7, model=judge)
     correctness = GEval(
         name="Correctness",
+        model=judge,
         criteria=(
             "Determine whether the actual output is factually correct based on the expected output"
         ),
@@ -57,6 +80,6 @@ for i, result in enumerate(results, start=1):
 
 with open("evaluated_results1.jsonl", "w", encoding="utf-8") as file:
     for result in evaluated_results:
-        file.write(json.dump(result)+"\n")
+        file.write(json.dumps(result)+"\n")
 
 print("\n Done! Results saved to evaluated_results1.jsonl")
