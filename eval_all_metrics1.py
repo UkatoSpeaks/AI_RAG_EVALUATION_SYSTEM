@@ -33,3 +33,30 @@ for i, result in enumerate(results, start=1):
             SingleTurnParams.EXPECTED_OUTPUT
         ]
     )
+
+    answer_relevancy.measure(test_case)
+    faithfulness.measure(test_case)
+    context_relevancy.measure(test_case)
+    correctness.measure(test_case)
+
+    evaluated_result={
+        **result,
+        "answer_relevancy":answer_relevancy.score,
+        "faithfulness":faithfulness.score,
+        "context_relevancy":context_relevancy.score,
+        "correctness":correctness.score
+    }
+
+    evaluated_results.append(evaluated_result)
+
+    print("Answer Relevancy:", answer_relevancy.score)
+    print("Faithfulness:", faithfulness.score )
+    print("Context Relevancy:", context_relevancy.score)
+    print("Correctness:", correctness.score)
+
+
+with open("evaluated_results1.jsonl", "w", encoding="utf-8") as file:
+    for result in evaluated_results:
+        file.write(json.dump(result)+"\n")
+
+print("\n Done! Results saved to evaluated_results1.jsonl")
